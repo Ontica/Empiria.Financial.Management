@@ -25,6 +25,8 @@ namespace Empiria.Budgeting {
 
     static public BudgetProgram ParseWithCode(string programCode) => ParseWithCode<BudgetProgram>(programCode);
 
+    static public BudgetProgram TryParseWithCode(string programCode) => TryParseWithCode<BudgetProgram>(programCode);
+
     static public BudgetProgram Empty => ParseEmpty<BudgetProgram>();
 
     static public BudgetProgram Undefined => ParseWithCode<BudgetProgram>("N/D");

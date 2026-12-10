@@ -564,7 +564,11 @@ namespace Empiria.Budgeting.Transactions {
       Budget = Patcher.Patch(fields.BudgetUID, Transaction.BaseBudget);
       BudgetAccount = Patcher.Patch(fields.BudgetAccountUID, BudgetAccount);
 
-      BudgetProgram = BudgetAccount.BudgetProgram;
+      if (fields.BudgetProgram.Length != 0) {
+        BudgetProgram = BudgetProgram.ParseWithCode(fields.BudgetProgram);
+      } else {
+        BudgetProgram = BudgetAccount.BudgetProgram;
+      }
 
       Product = Patcher.Patch(fields.ProductUID, Product.Empty);
       ProductCode = EmpiriaString.Clean(fields.ProductCode);

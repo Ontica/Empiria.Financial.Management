@@ -36,6 +36,11 @@ namespace Empiria.Budgeting.Transactions {
     } = string.Empty;
 
 
+    public string BudgetProgram {
+      get; set;
+    } = string.Empty;
+
+
     public string BalanceColumnUID {
       get; set;
     } = string.Empty;
@@ -149,6 +154,7 @@ namespace Empiria.Budgeting.Transactions {
 
       fields.TransactionUID = Patcher.CleanUID(fields.TransactionUID);
       fields.BudgetAccountUID = Patcher.CleanUID(fields.BudgetAccountUID);
+      fields.BudgetProgram = EmpiriaString.Clean(fields.BudgetProgram);
       fields.BalanceColumnUID = Patcher.CleanUID(fields.BalanceColumnUID);
       fields.ProductUID = Patcher.CleanUID(fields.ProductUID);
       fields.OriginCountryUID = Patcher.CleanUID(fields.OriginCountryUID);
