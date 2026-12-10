@@ -48,10 +48,16 @@ namespace Empiria.CashFlow.CashLedger {
         AddProcessedEntry(rule, entry, CashAccountStatus.CashFlowUnassigned,
           $"{appliedRule} (regla aplicada sobre cuenta sin auxiliar ni concepto directo)");
 
-      } else if (cashAccounts.Count == 0) {
+      } else if (cashAccounts.Count == 0 && entry.SubledgerAccountNumber.Length != 0) {
 
         AddProcessedEntry(rule, entry, CashAccountStatus.CashFlowUnassigned,
           $"{appliedRule} (cuenta con auxiliar no registrado en PYC)");
+
+      } else if (cashAccounts.Count == 0 && entry.SubledgerAccountNumber.Length == 0) {
+
+        AddProcessedEntry(rule, entry, CashAccountStatus.CashFlowUnassigned,
+          $"{appliedRule} (la cuenta no tiene registrado un concepto cuya cuenta estándar " +
+          $"termine con {rule.CreditConcept} o {rule.DebitConcept})");
 
       } else if (cashAccounts.Count == 1 && cashAccounts[0].IsOperationAccount) {
 
@@ -65,7 +71,8 @@ namespace Empiria.CashFlow.CashLedger {
       } else if (cashAccounts.Count > 1) {
 
         AddProcessedEntry(rule, entry, CashAccountStatus.CashFlowUnassigned,
-          $"{appliedRule} (la cuenta tiene más de un concepto relacionado con el tipo de operación: {string.Join(", ", cashAccounts.Select(x => x.Id))})");
+          $"{appliedRule} (la cuenta tiene más de un concepto relacionado " +
+          $"con el tipo de operación: {string.Join(", ", cashAccounts.Select(x => x.Id))})");
 
       } else {
         throw Assertion.EnsureNoReachThisCode();
