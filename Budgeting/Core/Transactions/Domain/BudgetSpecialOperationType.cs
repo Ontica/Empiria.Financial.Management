@@ -21,6 +21,9 @@ namespace Empiria.Budgeting.Transactions {
     static public BudgetSpecialOperationType Parse(string uid) =>
           ParseKey<BudgetSpecialOperationType>(uid);
 
+    static public BudgetSpecialOperationType ParseNamedKey(string namedKey) =>
+      ParseNamedKey<BudgetSpecialOperationType>(namedKey);
+
     static public BudgetSpecialOperationType Empty =>
           ParseEmpty<BudgetSpecialOperationType>();
 
@@ -28,6 +31,16 @@ namespace Empiria.Budgeting.Transactions {
       GetStorageObjects<BudgetSpecialOperationType>();
 
     #endregion Constructors and parsers
+
+    #region Properties
+
+    public new string NamedKey {
+      get {
+        return base.NamedKey;
+      }
+    }
+
+    #endregion Properties
 
   }  // class BudgetSpecialOperationType
 

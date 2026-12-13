@@ -107,7 +107,10 @@ namespace Empiria.Budgeting.Transactions.WebApi {
 
       var specialOperationTypes = BudgetSpecialOperationType.GetList();
 
-      return new CollectionModel(base.Request, specialOperationTypes.MapToNamedEntityList());
+      var dto = specialOperationTypes.Select(x => new NamedEntityDto(x.NamedKey, x.Name))
+                                     .ToFixedList();
+
+      return new CollectionModel(base.Request, dto);
     }
 
 
