@@ -556,6 +556,15 @@ namespace Empiria.Budgeting.Transactions {
     }
 
 
+    internal void SetBudgetProgram(BudgetProgram newBudgetProgram) {
+      Assertion.Require(newBudgetProgram, nameof(newBudgetProgram));
+
+      BudgetProgram = newBudgetProgram;
+
+      MarkAsDirty();
+    }
+
+
     internal void Update(BudgetEntryFields fields) {
       Assertion.Require(fields, nameof(fields));
 

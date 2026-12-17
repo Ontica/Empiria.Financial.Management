@@ -70,9 +70,11 @@ namespace Empiria.Budgeting.Transactions {
       return TryParse<BudgetTransaction>($"BDG_TXN_NUMBER = '{transactionNo}'");
     }
 
+
     static public FixedList<BudgetTransaction> GetFor(IBudgetable budgetable) {
       return BudgetTransactionDataService.GetTransactions(budgetable);
     }
+
 
     static public FixedList<BudgetTransaction> GetRelatedTo(BudgetTransaction transaction) {
       var txns = BudgetTransactionDataService.GetRelatedTransactions(transaction);
@@ -86,6 +88,7 @@ namespace Empiria.Budgeting.Transactions {
                  .ThenBy(x => x.PostingTime)
                  .ToFixedList();
     }
+
 
     static public BudgetTransaction Empty => ParseEmpty<BudgetTransaction>();
 
@@ -464,7 +467,6 @@ namespace Empiria.Budgeting.Transactions {
 
       AuthorizationDate = CalculateApplicationDate();
 
-
       Status = TransactionStatus.Authorized;
     }
 
@@ -698,7 +700,9 @@ namespace Empiria.Budgeting.Transactions {
         TransactionNo = BudgetTransactionDataService.GetNextTransactionNo(this);
       }
 
-      RequestedBy = PostedBy = Party.ParseWithContact(ExecutionServer.CurrentContact);
+      PostedBy = Party.ParseWithContact(ExecutionServer.CurrentContact);
+
+      RequestedBy = PostedBy;
 
       RequestedDate = CalculateApplicationDate();
 
@@ -769,6 +773,19 @@ namespace Empiria.Budgeting.Transactions {
       PayableId = fields.PayableId;
       OperationSource = Patcher.Patch(fields.OperationSourceUID, OperationSource);
       ApplicationDate = Patcher.Patch(fields.ApplicationDate, ApplicationDate);
+    }
+
+
+    internal void UpdateBudgetPrograms(BudgetProgram budgetProgram,
+                                       FixedList<BudgetEntry> budgetEntries) {
+      Assertion.Require(budgetProgram, nameof(budgetProgram));
+      Assertion.Require(budgetEntries, nameof(budgetEntries));
+
+      foreach (var toUpdateEntry in budgetEntries) {
+        var entry = GetEntry(toUpdateEntry.UID);
+
+        entry.SetBudgetProgram(budgetProgram);
+      }
     }
 
 

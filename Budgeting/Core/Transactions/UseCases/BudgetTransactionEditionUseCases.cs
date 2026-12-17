@@ -383,6 +383,31 @@ namespace Empiria.Budgeting.Transactions.UseCases {
     }
 
 
+    public BudgetTransactionHolderDto UpdateBudgetPrograms(BudgetTransaction transaction,
+                                                           BudgetProgram budgetProgram,
+                                                           FixedList<BudgetEntry> toUpdateEntries) {
+      Assertion.Require(transaction, nameof(transaction));
+      Assertion.Require(budgetProgram, nameof(budgetProgram));
+      Assertion.Require(toUpdateEntries, nameof(toUpdateEntries));
+
+      Assertion.Require(transaction.Rules.CanEditBudgetPrograms,
+                        "Esta transacción presupuestal no permite la modificación de programas");
+
+      Assertion.Require(transaction.Entries.Intersect(toUpdateEntries).Count == toUpdateEntries.Count,
+                        "Algunas de las partidas a actualizar no pertenecen a la transacción presupuestal.");
+
+      transaction.UpdateBudgetPrograms(budgetProgram, toUpdateEntries);
+
+      transaction.Save();
+
+      HistoryServices.CreateHistoryEntry(transaction,
+        new HistoryFields("Actualización de programa presupuestal",
+                          $"Se actualizó el programa presupuestal a {budgetProgram.Code} en {toUpdateEntries.Count} entrada(s)."));
+
+      return BudgetTransactionMapper.Map(transaction);
+    }
+
+
     public BudgetEntryDto UpdateReopenedBudgetEntry(string budgetEntryUID, BudgetEntryFields fields) {
       Assertion.Require(budgetEntryUID, nameof(budgetEntryUID));
       Assertion.Require(fields, nameof(fields));

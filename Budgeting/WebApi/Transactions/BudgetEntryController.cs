@@ -25,7 +25,39 @@ namespace Empiria.Budgeting.Transactions.WebApi {
   /// <summary>Web API used to retrieve and edit budget transaction's entries.</summary>
   public class BudgetEntryController : WebApiController {
 
-    #region Web Apis
+    #region Query Web Apis
+
+    [HttpGet]
+    [Route("v2/budgeting/transactions/{transactionUID:guid}/entries/{entryUID:guid}")]
+    public SingleObjectModel GetBudgetEntry([FromUri] string transactionUID,
+                                            [FromUri] string entryUID) {
+
+      using (var usecases = BudgetTransactionUseCases.UseCaseInteractor()) {
+
+        BudgetEntryDto budgetEntry = usecases.GetBudgetEntry(transactionUID, entryUID);
+
+        return new SingleObjectModel(base.Request, budgetEntry);
+      }
+    }
+
+
+    [HttpPost]
+    [Route("v1/tooling/record-search/budget-control-no-entries")]
+    public SingleObjectModel SearchBudgetControlNoEntries([FromBody] RecordsSearchQuery query) {
+
+      query.QueryType = RecordSearchQueryType.BudgetControlNoEntries;
+
+      using (var services = BudgetExplorerUseCases.UseCaseInteractor()) {
+        DynamicDto<BudgetEntryDto> entries = services.SearchBudgetControlNoEntries(query);
+
+        return new SingleObjectModel(base.Request, entries);
+      }
+    }
+
+
+    #endregion Query Web Apis
+
+    #region Command Web Apis
 
     [HttpPost]
     [Route("v2/budgeting/transactions/{transactionUID:guid}/entries")]
@@ -47,20 +79,6 @@ namespace Empiria.Budgeting.Transactions.WebApi {
     }
 
 
-    [HttpGet]
-    [Route("v2/budgeting/transactions/{transactionUID:guid}/entries/{entryUID:guid}")]
-    public SingleObjectModel GetBudgetEntry([FromUri] string transactionUID,
-                                            [FromUri] string entryUID) {
-
-      using (var usecases = BudgetTransactionUseCases.UseCaseInteractor()) {
-
-        BudgetEntryDto budgetEntry = usecases.GetBudgetEntry(transactionUID, entryUID);
-
-        return new SingleObjectModel(base.Request, budgetEntry);
-      }
-    }
-
-
     [HttpDelete]
     [Route("v2/budgeting/transactions/{transactionUID:guid}/entries/{entryUID:guid}")]
     public NoDataModel RemoveBudgetEntry([FromUri] string transactionUID,
@@ -74,20 +92,6 @@ namespace Empiria.Budgeting.Transactions.WebApi {
         _ = usecases.RemoveBudgetEntry(transactionUID, entryUID);
 
         return new NoDataModel(base.Request);
-      }
-    }
-
-
-    [HttpPost]
-    [Route("v1/tooling/record-search/budget-control-no-entries")]
-    public SingleObjectModel SearchBudgetControlNoEntries([FromBody] RecordsSearchQuery query) {
-
-      query.QueryType = RecordSearchQueryType.BudgetControlNoEntries;
-
-      using (var services = BudgetExplorerUseCases.UseCaseInteractor()) {
-        DynamicDto<BudgetEntryDto> entries = services.SearchBudgetControlNoEntries(query);
-
-        return new SingleObjectModel(base.Request, entries);
       }
     }
 
@@ -116,8 +120,45 @@ namespace Empiria.Budgeting.Transactions.WebApi {
       }
     }
 
-    #endregion Web Apis
+
+    [HttpPost]
+    [Route("v2/budgeting/transactions/{transactionUID:guid}/update-budget-programs")]
+    public SingleObjectModel UpdateBudgetPrograms([FromUri] string transactionUID,
+                                                  [FromBody] UpdateBudgetProgramsFields fields) {
+
+      var txn = BudgetTransaction.Parse(transactionUID);
+
+      var budgetProgram = BudgetProgram.Parse(fields.BudgetProgramUID);
+
+      var txnEntries = fields.BudgetEntries.ToFixedList()
+                                           .Select(x => BudgetEntry.Parse(x))
+                                           .ToFixedList();
+
+      using (var usecases = BudgetTransactionEditionUseCases.UseCaseInteractor()) {
+
+        BudgetTransactionHolderDto holder = usecases.UpdateBudgetPrograms(txn, budgetProgram, txnEntries);
+
+        return new SingleObjectModel(base.Request, holder);
+      }
+    }
+
+    #endregion Command Web Apis
 
   }  // class BudgetEntryController
+
+
+
+  public class UpdateBudgetProgramsFields {
+
+    public string BudgetProgramUID {
+      get; set;
+    } = string.Empty;
+
+
+    public string[] BudgetEntries {
+      get; set;
+    } = new string[0];
+
+  }  // class UpdateBudgetProgramsFields
 
 }  // namespace Empiria.Budgeting.Transactions.WebApi
