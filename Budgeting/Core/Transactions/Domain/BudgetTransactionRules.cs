@@ -111,6 +111,25 @@ namespace Empiria.Budgeting.Transactions {
     }
 
 
+    public bool CanEditBudgetPrograms {
+      get {
+        if (!_transaction.BaseBudget.BudgetType.UsesBudgetProgram) {
+          return false;
+        }
+
+        if (_transaction.Entries.Count == 0) {
+          return false;
+        }
+
+        if (_securityRoles.Contains(BUDGET_MANAGER) ||
+            _securityRoles.Contains(BUDGET_AUTHORIZER)) {
+          return true;
+        }
+
+        return false;
+      }
+    }
+
     public bool CanEditDocuments {
       get {
         if (_userRoles.Contains(ACQUISITION_MANAGER) &&
@@ -270,10 +289,12 @@ namespace Empiria.Budgeting.Transactions {
             _securityRoles.Contains(BUDGET_AUTHORIZER)) {
           return true;
         }
+
         if (_userRoles.Contains(ACQUISITION_MANAGER) &&
             _acquisitionOrgUnits.Contains(x => x.Equals(_transaction.BaseParty))) {
           return true;
         }
+
         if (_currentUser.Equals(_transaction.PostedBy) || _currentUser.Equals(_transaction.RecordedBy)) {
           return true;
         }
@@ -281,6 +302,7 @@ namespace Empiria.Budgeting.Transactions {
         return false;
       }
     }
+
 
     #endregion Properties
 

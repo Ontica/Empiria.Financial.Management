@@ -76,6 +76,10 @@ namespace Empiria.Budgeting.Transactions.Adapters {
       get; internal set;
     }
 
+    public bool CanEditBudgetPrograms {
+      get; internal set;
+    }
+
 
     [Newtonsoft.Json.JsonProperty(PropertyName = "CanOpen")]
     public bool CanReopen {
@@ -97,7 +101,6 @@ namespace Empiria.Budgeting.Transactions.Adapters {
     public bool CanSendToAuthorization {
       get; internal set;
     }
-
 
     [Newtonsoft.Json.JsonProperty("ShowRelatedData")]
     public bool RequiresRelatedEntity {

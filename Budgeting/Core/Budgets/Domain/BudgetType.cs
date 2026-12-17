@@ -101,6 +101,13 @@ namespace Empiria.Budgeting {
       }
     }
 
+
+    public bool UsesBudgetProgram {
+      get {
+        return Name.Contains("GastoCorriente");
+      }
+    }
+
     #endregion Properties
 
   }  // class BudgetType

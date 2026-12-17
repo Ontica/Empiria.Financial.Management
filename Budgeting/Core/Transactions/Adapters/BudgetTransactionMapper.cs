@@ -178,6 +178,7 @@ namespace Empiria.Budgeting.Transactions.Adapters {
         CanClose = rules.CanClose,
         CanDelete = rules.CanDelete,
         CanEditDocuments = rules.CanEditDocuments,
+        CanEditBudgetPrograms = rules.CanEditBudgetPrograms,
         CanReleaseBudget = rules.CanReleaseBudget && availableAmount > 0,
         CanReject = rules.CanReject,
         CanReopen = rules.CanReopen,
