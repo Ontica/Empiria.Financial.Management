@@ -66,6 +66,21 @@ namespace Empiria.Budgeting.WebApi {
 
 
     [HttpGet]
+    [Route("v2/budgeting/budget-programs")]
+    public CollectionModel GetBudgetPrograms() {
+
+      var programs = BudgetProgram.GetList()
+                                  .Sort((x, y) => x.Code.CompareTo(y.Code));
+
+
+      var namedList = programs.Select(x => new NamedEntityDto(x.UID, $"{x.Code} - {x.Name}"))
+                              .ToFixedList();
+
+      return new CollectionModel(base.Request, namedList);
+    }
+
+
+    [HttpGet]
     [Route("v2/budgeting/transaction-types")]
     public CollectionModel GetTransactionTypes() {
 
