@@ -8,6 +8,8 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
+using System;
+
 using Empiria.Parties;
 
 using Empiria.Budgeting.Explorer.Adapters;
@@ -30,11 +32,21 @@ namespace Empiria.Budgeting.Explorer {
       get; set;
     }
 
-    internal BudgetExplorerGroupBy GroupBy {
+    internal string[] BudgetAccounts {
       get; set;
     }
 
-    internal string[] BudgetAccounts {
+
+    internal DateTime FromDate {
+      get; set;
+    }
+
+    internal DateTime ToDate {
+      get; set;
+    }
+
+
+    internal BudgetExplorerGroupBy GroupBy {
       get; set;
     }
 

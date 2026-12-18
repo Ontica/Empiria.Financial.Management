@@ -8,6 +8,8 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
+using System;
+
 namespace Empiria.Budgeting.Explorer.Adapters {
 
   /// <summary>Enumeration values that describe budget reports.</summary>
@@ -61,6 +63,16 @@ namespace Empiria.Budgeting.Explorer.Adapters {
     public string[] BudgetAccounts {
       get; set;
     } = new string[0];
+
+
+    public DateTime FromDate {
+      get; set;
+    } = ExecutionServer.DateMinValue;
+
+
+    public DateTime ToDate {
+      get; set;
+    } = ExecutionServer.DateMinValue;
 
 
     public BudgetExplorerGroupBy GroupByColumn {

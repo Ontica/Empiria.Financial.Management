@@ -167,6 +167,13 @@ namespace Empiria.Budgeting.Explorer.Data {
         );
       }
 
+      if (!ExecutionServer.IsMinOrMaxDate(command.FromDate) && !ExecutionServer.IsMinOrMaxDate(command.ToDate)) {
+        var dateFilter = $"({command.FromDate.Month} <= BUDGET_MONTH AND BUDGET_MONTH <= {command.ToDate.Month} AND " +
+                         $"{command.FromDate.Year} <= BUDGET_YEAR AND BUDGET_YEAR <= {command.ToDate.Year})";
+
+        filter.AppendAnd(dateFilter);
+      }
+
       return filter.ToString();
     }
 

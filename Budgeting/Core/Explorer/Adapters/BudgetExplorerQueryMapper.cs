@@ -21,6 +21,8 @@ namespace Empiria.Budgeting.Explorer.Adapters {
         Budget = Budget.Parse(query.BudgetUID),
         OrganizationalUnits = MapToOrganizationalUnits(query.BaseParties),
         BudgetAccounts = query.BudgetAccounts,
+        FromDate = query.FromDate,
+        ToDate = query.ToDate,
         GroupBy = query.GroupByColumn
       };
     }
