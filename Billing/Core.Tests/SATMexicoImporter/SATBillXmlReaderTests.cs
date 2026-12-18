@@ -7,9 +7,10 @@
 *  Summary  : Unit tests for SATBillXmlReader service.                                                       *
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
-using Xunit;
-
+using System;
+using System.Xml;
 using Empiria.Billing.SATMexicoImporter;
+using Xunit;
 
 namespace Empiria.Tests.Billing {
 

@@ -29,7 +29,7 @@ namespace Empiria.Tests.Billing {
       get {
         var directory = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
 
-        return Path.Combine(directory.Parent.FullName, @"Resources\XML_HERE.xml");
+        return Path.Combine(directory.Parent.FullName, @"Resources\Folio_Factura_44025.xml");
       }
     }
 
@@ -47,7 +47,7 @@ namespace Empiria.Tests.Billing {
       get {
         var directory = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
 
-        return Path.Combine(directory.Parent.FullName, @"Resources\XML_HERE.xml");
+        return Path.Combine(directory.Parent.FullName, @"Resources\TCGE000004258465.xml");
       }
     }
 

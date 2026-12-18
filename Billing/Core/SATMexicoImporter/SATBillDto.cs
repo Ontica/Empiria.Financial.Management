@@ -21,47 +21,47 @@ namespace Empiria.Billing.SATMexicoImporter {
   public class SATBillDto : ISATBillDto {
 
     public SATBillGeneralDataDto DatosGenerales {
-      get; internal set;
+      get; set;
     } = new SATBillGeneralDataDto();
 
 
     public SATBillOrganizationDto Emisor {
-      get; internal set;
+      get; set;
     } = new SATBillOrganizationDto();
 
 
     public SATBillOrganizationDto Receptor {
-      get; internal set;
+      get; set;
     } = new SATBillOrganizationDto();
 
 
     public FixedList<SATBillConceptDto> Conceptos {
-      get; internal set;
+      get; set;
     } = new FixedList<SATBillConceptDto>();
 
 
     public SATBillGeneralTaxesDto GeneralTaxes {
-      get; internal set;
+      get; set;
     } = new SATBillGeneralTaxesDto();
 
 
     public SATBillComplementDto SATComplemento {
-      get; internal set;
+      get; set;
     } = new SATBillComplementDto();
 
 
     public FixedList<BillComplementFiscalLegend> LeyendasFiscales {
-      get; internal set;
+      get; set;
     } = new FixedList<BillComplementFiscalLegend>();
 
 
     public FixedList<BillComplementLocalTax> ImpuestosLocales {
-      get; internal set;
+      get; set;
     } = new FixedList<BillComplementLocalTax>();
 
 
     public SATBillAddenda Addenda {
-      get; internal set;
+      get; set;
     }
 
 
@@ -71,72 +71,72 @@ namespace Empiria.Billing.SATMexicoImporter {
   public class SATBillConceptDto {
 
     public string ClaveProdServ {
-      get; internal set;
+      get; set;
     }
 
 
     public string ClaveUnidad {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal Cantidad {
-      get; internal set;
+      get; set;
     }
 
 
     public string Unidad {
-      get; internal set;
+      get; set;
     }
 
 
     public string NoIdentificacion {
-      get; internal set;
+      get; set;
     }
 
 
     public string Descripcion {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal ValorUnitario {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal Importe {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal Descuento {
-      get; internal set;
+      get; set;
     }
 
 
     public string ObjetoImp {
-      get; internal set;
+      get; set;
     }
 
 
     public FixedList<SATBillTaxDto> Impuestos {
-      get; internal set;
+      get; set;
     } = new FixedList<SATBillTaxDto>();
 
 
     public bool IsBonusConcept {
-      get; internal set;
+      get; set;
     }
 
 
     public bool IsConceptSumToTotal {
-      get; internal set;
+      get; set;
     }
 
 
     public bool IsSubtotalGralConcept {
-      get; internal set;
+      get; set;
     }
 
   }  // class SATBillConceptDto
@@ -145,97 +145,97 @@ namespace Empiria.Billing.SATMexicoImporter {
   public class SATBillGeneralDataDto {
 
     public string CFDIVersion {
-      get; internal set;
-    }
+      get; set;
+    } = "4.0";
 
 
     public string Folio {
-      get; internal set;
+      get; set;
     }
 
 
     public DateTime Fecha {
-      get; internal set;
+      get; set;
     }
 
 
     public string Sello {
-      get; internal set;
+      get; set;
     }
 
 
     public string Serie {
-      get; internal set;
+      get; set;
     }
 
 
     public string NoCertificado {
-      get; internal set;
+      get; set;
     }
 
 
     public string Certificado {
-      get; internal set;
+      get; set;
     }
 
 
     public string FormaPago {
-      get; internal set;
+      get; set;
     }
 
 
     public string MetodoPago {
-      get; internal set;
+      get; set;
     }
 
 
     public string CondicionesPago {
-      get; internal set;
+      get; set;
     }
 
 
     public string Moneda {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal TipoCambio {
-      get; internal set;
+      get; set;
     }
 
 
     public string TipoDeComprobante {
-      get; internal set;
+      get; set;
     }
 
 
     public string Exportacion {
-      get; internal set;
+      get; set;
     }
 
 
     public string LugarExpedicion {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal SubTotal {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal Descuento {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal Total {
-      get; internal set;
+      get; set;
     }
 
 
     public FixedList<SATBillCFDIRelatedDataDto> CfdiRelacionados {
-      get; internal set;
+      get; set;
     } = new FixedList<SATBillCFDIRelatedDataDto>();
 
   }  // class SATBillGeneralDataDto
@@ -244,59 +244,75 @@ namespace Empiria.Billing.SATMexicoImporter {
   public class SATBillOrganizationDto {
 
     public string RegimenFiscal {
-      get; internal set;
+      get; set;
     }
 
 
     public string RFC {
-      get; internal set;
+      get; set;
     }
 
 
     public string Nombre {
-      get; internal set;
+      get; set;
     }
 
 
     public string DomicilioFiscal {
-      get; internal set;
+      get; set;
     } = string.Empty;
 
 
     public string UsoCFDI {
-      get; internal set;
+      get; set;
     } = string.Empty;
 
   }  // class SATBillOrganizationDto
 
 
   public class SATBillGeneralTaxesDto {
-    
+
     public decimal TrasladoIVA {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal TrasladoIEPS {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal RetencionISR {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal RetencionIVA {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal RetencionIEPS {
-      get; internal set;
+      get; set;
     }
 
+
+    public decimal TotalImpuestosTrasladados {
+      get; set;
+    }
+
+
+    public decimal TotalImpuestosRetenidos {
+      get; set;
+    }
+
+
+    public FixedList<SATBillTaxDto> Impuestos {
+      get; set;
+    } = new FixedList<SATBillTaxDto>();
+
   }
+
 
   public class SATBillCFDIRelatedDataDto {
 
@@ -315,42 +331,42 @@ namespace Empiria.Billing.SATMexicoImporter {
   public class SATBillTaxDto {
 
     public BillTaxMethod MetodoAplicacion {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal Base {
-      get; internal set;
+      get; set;
     }
 
 
     public string Impuesto {
-      get; internal set;
+      get; set;
     }
 
 
     public string TipoFactor {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal TasaOCuota {
-      get; internal set;
+      get; set;
     }
 
 
     public decimal Importe {
-      get; internal set;
+      get; set;
     }
 
 
     public bool IsBonusTax {
-      get; internal set;
+      get; set;
     }
 
 
     public bool IsSubtotalGeneralTax {
-      get; internal set;
+      get; set;
     }
 
   }  // class SATBillTaxDto

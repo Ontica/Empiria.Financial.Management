@@ -2,7 +2,7 @@
 *                                                                                                            *
 *  Module   : Billing SATMexico Importer                 Component : Domain Layer                            *
 *  Assembly : Empiria.Billing.Core.dll                   Pattern   : Service provider                        *
-*  Type     : SATBillXmlReader                           License   : Please read LICENSE.txt file            *
+*  Type     : SATBillGeneralDataXmlReader                License   : Please read LICENSE.txt file            *
 *                                                                                                            *
 *  Summary  : Service used to read from a bill as xml string and return general data to SATBillDto object.   *
 *                                                                                                            *
