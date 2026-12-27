@@ -35,7 +35,7 @@ namespace Empiria.Tests.Budgeting {
     [Fact]
     public void Should_Identify_Current_Year_Budgets() {
       var budgets = Budget.GetList();
-      int currentYear = Budget.CURRENT_BUDGETING_YEAR;
+      int currentYear = Budget.CurrentBudgetingYear;
 
       Assert.NotEmpty(budgets);
 
@@ -49,7 +49,7 @@ namespace Empiria.Tests.Budgeting {
     [Fact]
     public void Should_Identify_Past_Year_Budgets() {
       var budgets = Budget.GetList();
-      int currentYear = Budget.CURRENT_BUDGETING_YEAR;
+      int currentYear = Budget.CurrentBudgetingYear;
 
       Assert.NotEmpty(budgets);
 
@@ -73,7 +73,7 @@ namespace Empiria.Tests.Budgeting {
     [Fact]
     public void Should_Not_Identify_Future_Budgets_As_Current_Or_Past() {
       var budgets = Budget.GetList()
-                          .FindAll(x => x.Year > Budget.CURRENT_BUDGETING_YEAR);
+                          .FindAll(x => x.Year > Budget.CurrentBudgetingYear);
 
       Assert.NotEmpty(budgets);
 
