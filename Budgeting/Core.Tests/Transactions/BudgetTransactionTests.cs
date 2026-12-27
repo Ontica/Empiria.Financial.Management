@@ -8,10 +8,9 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
-using Xunit;
-
+using System.Linq;
 using Empiria.Budgeting.Transactions;
-using Empiria.Budgeting.Transactions.Data;
+using Xunit;
 
 namespace Empiria.Tests.Budgeting.Transactions {
 
@@ -19,16 +18,6 @@ namespace Empiria.Tests.Budgeting.Transactions {
   public class BudgetTransactionTests {
 
     #region Facts
-
-    [Fact]
-    public void Clean_Budget_Transactions() {
-      var transactions = BaseObject.GetFullList<BudgetTransaction>();
-
-      foreach (var transaction in transactions) {
-        BudgetTransactionDataService.CleanTransaction(transaction);
-      }
-    }
-
 
     [Fact]
     public void Should_Get_All_Budget_Transactions() {
@@ -44,6 +33,35 @@ namespace Empiria.Tests.Budgeting.Transactions {
       var sut = BudgetTransaction.Empty;
 
       Assert.NotNull(sut);
+    }
+
+
+    [Fact]
+    public void Should_Identify_Transactions_With_Non_Current_Year_Entries() {
+      var transactions = BaseObject.GetFullList<BudgetTransaction>();
+
+      Assert.NotEmpty(transactions);
+
+      foreach (var sut in transactions) {
+        bool expected = sut.Entries.Any(x => x.Budget.IsBudgetable &&
+                                            !x.Budget.IsCurrentYear);
+
+        Assert.Equal(expected, sut.HasNonCurrentYearEntries);
+      }
+    }
+
+
+    [Fact]
+    public void Should_Identify_Transactions_With_Past_Year_Entries() {
+      var transactions = BaseObject.GetFullList<BudgetTransaction>();
+
+      Assert.NotEmpty(transactions);
+
+      foreach (var sut in transactions) {
+        bool expected = sut.Entries.Any(x => x.Budget.IsPastYear);
+
+        Assert.Equal(expected, sut.HasPastYearEntries);
+      }
     }
 
     #endregion Facts

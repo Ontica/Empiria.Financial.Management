@@ -363,9 +363,18 @@ namespace Empiria.Budgeting.Transactions {
       }
     }
 
-    internal BudgetTransactionRules Rules {
+
+    public bool HasNonCurrentYearEntries {
       get {
-        return new BudgetTransactionRules(this);
+        return _entries.Value.Any(x => x.Budget.IsBudgetable &&
+                                      !x.Budget.IsCurrentYear);
+      }
+    }
+
+
+    public bool HasPastYearEntries {
+      get {
+        return _entries.Value.Any(x => x.Budget.IsPastYear);
       }
     }
 
@@ -377,6 +386,7 @@ namespace Empiria.Budgeting.Transactions {
                              .Count() > 1;
       }
     }
+
 
     public string RejectedReason {
       get {
@@ -408,6 +418,13 @@ namespace Empiria.Budgeting.Transactions {
     public bool IsClosed {
       get {
         return Status == TransactionStatus.Closed;
+      }
+    }
+
+
+    internal BudgetTransactionRules Rules {
+      get {
+        return new BudgetTransactionRules(this);
       }
     }
 
