@@ -65,6 +65,9 @@ namespace Empiria.Budgeting.Transactions {
         if (_transaction.Status != TransactionStatus.OnAuthorization) {
           return false;
         }
+        if (HasPastYearBudget) {
+          return false;
+        }
         if (_securityRoles.Contains(BUDGET_AUTHORIZER) ||
             _securityRoles.Contains(BUDGET_MANAGER)) {
           return true;
@@ -73,12 +76,40 @@ namespace Empiria.Budgeting.Transactions {
       }
     }
 
+    public bool CanCancel {
+      get {
+        if (_transaction.Status != TransactionStatus.Closed) {
+          return false;
+        }
+
+        if (!_securityRoles.Contains(BUDGET_MANAGER)) {
+          return false;
+        }
+
+        if (HasPastYearBudget) {
+          return false;
+        }
+
+        if (_transaction.OperationType != BudgetOperationType.Plan &&
+            _transaction.OperationType != BudgetOperationType.Authorize &&
+            _transaction.OperationType != BudgetOperationType.Exercise) {
+          return true;
+        }
+
+        return false;
+      }
+    }
 
     public bool CanClose {
       get {
         if (_transaction.Status != TransactionStatus.Authorized) {
           return false;
         }
+
+        if (HasPastYearBudget) {
+          return false;
+        }
+
         if (_securityRoles.Contains(BUDGET_MANAGER) ||
             _securityRoles.Contains(BUDGET_AUTHORIZER)) {
           return true;
@@ -91,6 +122,10 @@ namespace Empiria.Budgeting.Transactions {
     public bool CanDelete {
       get {
         if (_transaction.Status != TransactionStatus.Pending) {
+          return false;
+        }
+
+        if (HasPastYearBudget) {
           return false;
         }
 
@@ -121,6 +156,10 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
+        if (HasPastYearBudget) {
+          return false;
+        }
+
         if (_securityRoles.Contains(BUDGET_MANAGER) ||
             _securityRoles.Contains(BUDGET_AUTHORIZER)) {
           return true;
@@ -130,38 +169,22 @@ namespace Empiria.Budgeting.Transactions {
       }
     }
 
+
     public bool CanEditDocuments {
       get {
+
         if (_userRoles.Contains(ACQUISITION_MANAGER) &&
             _acquisitionOrgUnits.Contains(x => x.Equals(_transaction.BaseParty))) {
           return true;
         }
+
         if (_currentUser.Equals(_transaction.PostedBy) ||
             _currentUser.Equals(_transaction.RecordedBy)) {
           return true;
         }
+
         if (_securityRoles.Contains(BUDGET_MANAGER) ||
           _securityRoles.Contains(BUDGET_AUTHORIZER)) {
-          return true;
-        }
-        return false;
-      }
-    }
-
-
-    public bool CanCancel {
-      get {
-        if (_transaction.Status != TransactionStatus.Closed) {
-          return false;
-        }
-
-        if (!_securityRoles.Contains(BUDGET_MANAGER)) {
-          return false;
-        }
-
-        if (_transaction.OperationType != BudgetOperationType.Plan &&
-            _transaction.OperationType != BudgetOperationType.Authorize &&
-            _transaction.OperationType != BudgetOperationType.Exercise) {
           return true;
         }
 
@@ -175,9 +198,15 @@ namespace Empiria.Budgeting.Transactions {
         if (_transaction.Status != TransactionStatus.Closed) {
           return false;
         }
+
         if (!_securityRoles.Contains(BUDGET_MANAGER)) {
           return false;
         }
+
+        if (HasPastYearBudget) {
+          return false;
+        }
+
         if (_transaction.OperationType == BudgetOperationType.Request ||
             _transaction.OperationType == BudgetOperationType.Commit) {
           return true;
@@ -187,6 +216,7 @@ namespace Empiria.Budgeting.Transactions {
       }
     }
 
+
     public bool CanReject {
       get {
 
@@ -194,10 +224,15 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
+        if (HasPastYearBudget) {
+          return false;
+        }
+
         if (_transaction.Status == TransactionStatus.OnAuthorization &&
             _securityRoles.Contains(BUDGET_AUTHORIZER)) {
           return true;
         }
+
         if (_transaction.Status == TransactionStatus.Authorized &&
           _securityRoles.Contains(BUDGET_MANAGER)) {
           return true;
@@ -208,6 +243,61 @@ namespace Empiria.Budgeting.Transactions {
     }
 
 
+    public bool CanReopen {
+      get {
+
+        if (_transaction.Status != TransactionStatus.Closed) {
+          return false;
+        }
+
+        if (_transaction.OperationType != BudgetOperationType.Request &&
+            _transaction.OperationType != BudgetOperationType.Commit) {
+          return false;
+        }
+
+        if (HasPastYearBudget) {
+          return false;
+        }
+
+        if (_securityRoles.Contains(BUDGET_MANAGER)) {
+          return true;
+        }
+
+        return false;
+      }
+    }
+
+
+
+    public bool CanReturnToEdition {
+      get {
+
+        if (_transaction.Status == TransactionStatus.Pending ||
+            _transaction.Status == TransactionStatus.Deleted ||
+            _transaction.Status == TransactionStatus.Rejected ||
+            _transaction.Status == TransactionStatus.Canceled) {
+          return false;
+        }
+
+        if (_transaction.OperationType != BudgetOperationType.Expand &&
+            _transaction.OperationType != BudgetOperationType.Modify &&
+            _transaction.OperationType != BudgetOperationType.Plan &&
+            _transaction.OperationType != BudgetOperationType.Reduce) {
+          return false;
+        }
+
+        if (HasPastYearBudget) {
+          return false;
+        }
+
+        if (_securityRoles.Contains(BUDGET_MANAGER)) {
+          return true;
+        }
+
+        return false;
+      }
+    }
+
     public bool CanSendToAuthorization {
       get {
         if (_transaction.Status != TransactionStatus.Pending) {
@@ -217,50 +307,27 @@ namespace Empiria.Budgeting.Transactions {
         if (_transaction.Entries.Count == 0) {
           return false;
         }
+
+        if (HasPastYearBudget) {
+          return false;
+        }
+
         if (_transaction.TransactionType.IsProtected &&
             _userRoles.Contains(BUDGET_MANAGER) ||
             _userRoles.Contains(BUDGET_AUTHORIZER)) {
           return true;
         }
+
         if (_userRoles.Contains(ACQUISITION_MANAGER) &&
             _acquisitionOrgUnits.Contains(x => x.Equals(_transaction.BaseParty))) {
           return true;
         }
-        if (_currentUser.Equals(_transaction.PostedBy) || _currentUser.Equals(_transaction.RecordedBy)) {
+
+        if (_currentUser.Equals(_transaction.PostedBy) ||
+            _currentUser.Equals(_transaction.RecordedBy)) {
           return true;
         }
 
-        return false;
-      }
-    }
-
-
-    public bool CanReturnToEdition {
-      get {
-        if (_transaction.Status != TransactionStatus.Pending &&
-            _transaction.Status != TransactionStatus.Deleted &&
-            _transaction.Status != TransactionStatus.Rejected &&
-            _transaction.Status != TransactionStatus.Canceled &&
-            (_transaction.OperationType == BudgetOperationType.Expand ||
-            _transaction.OperationType == BudgetOperationType.Modify ||
-            _transaction.OperationType == BudgetOperationType.Plan ||
-            _transaction.OperationType == BudgetOperationType.Reduce) &&
-            _securityRoles.Contains(BUDGET_MANAGER)) {
-          return true;
-        }
-        return false;
-      }
-    }
-
-
-    public bool CanReopen {
-      get {
-        if (_transaction.Status == TransactionStatus.Closed &&
-            (_transaction.OperationType == BudgetOperationType.Request ||
-            _transaction.OperationType == BudgetOperationType.Commit) &&
-            _securityRoles.Contains(BUDGET_MANAGER)) {
-          return true;
-        }
         return false;
       }
     }
@@ -270,6 +337,10 @@ namespace Empiria.Budgeting.Transactions {
       get {
         if (_transaction.IsNew) {
           return true;
+        }
+
+        if (HasPastYearBudget) {
+          return false;
         }
 
         if (_transaction.Status == TransactionStatus.OnAuthorization &&
@@ -303,8 +374,21 @@ namespace Empiria.Budgeting.Transactions {
       }
     }
 
-
     #endregion Properties
+
+    #region Helpers
+
+    private bool HasPastYearBudget {
+      get {
+        if (_transaction.Entries.Count == 0) {
+          return _transaction.BaseBudget.IsPastYear;
+        }
+
+        return _transaction.HasPastYearEntries;
+      }
+    }
+
+    #endregion Helpers
 
   }  // class BudgetTransactionRules
 
