@@ -23,6 +23,8 @@ namespace Empiria.Budgeting {
   [PartitionedType(typeof(BudgetType))]
   public class Budget : CommonStorage {
 
+    static public int CURRENT_BUDGETING_YEAR = ConfigurationData.Get("BudgetingYear", DateTime.Today.Year);
+
     #region Constructors and parsers
 
     protected Budget(BudgetType powertype) : base(powertype) {
@@ -94,6 +96,28 @@ namespace Empiria.Budgeting {
         return AvailableTransactionTypes.Count > 0;
       }
     }
+
+
+    public bool IsBudgetable {
+      get {
+        return !IsEmptyInstance &&
+               !BudgetType.Equals(BudgetType.None);
+      }
+    }
+
+    public bool IsCurrentYear {
+      get {
+        return IsBudgetable && Year == CURRENT_BUDGETING_YEAR;
+      }
+    }
+
+
+    public bool IsPastYear {
+      get {
+        return IsBudgetable && Year < CURRENT_BUDGETING_YEAR;
+      }
+    }
+
 
     public FixedList<INamedEntity> PlanningAutoGenerationTransactionTypes {
       get {
