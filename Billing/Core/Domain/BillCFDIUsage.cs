@@ -32,6 +32,17 @@ namespace Empiria.Billing {
 
     #endregion Constructor and parsers
 
+
+    #region Properties
+
+    public new string Code {
+      get {
+        return base.Code;
+      }
+    }
+
+    #endregion Properties
+
   } // class BillCFDIUsage
 
 } // namespace Empiria.Billing

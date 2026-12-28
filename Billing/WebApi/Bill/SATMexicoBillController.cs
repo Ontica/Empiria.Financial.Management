@@ -15,17 +15,16 @@ using Empiria.Payments;
 using Empiria.WebApi;
 
 namespace Empiria.Billing.WebApi {
-  
+
   /// <summary></summary>
-  public class SATMexicoBillController: WebApiController {
+  public class SATMexicoBillController : WebApiController {
 
     [HttpGet]
     [Route("v2/billing-management/sat/regimenes-fiscales")]
     public CollectionModel GetRegimenesFiscales() {
 
       FixedList<BillTaxRegime> regimenesFiscales = BillTaxRegime.GetList();
-      
-      return new CollectionModel(Request, regimenesFiscales.MapToNamedEntityList(false));
+      return new CollectionModel(Request, regimenesFiscales.MapToNamedEntityList());
     }
 
 
@@ -34,7 +33,6 @@ namespace Empiria.Billing.WebApi {
     public CollectionModel GetUsosCfdi() {
 
       FixedList<BillCFDIUsage> usosCFDI = BillCFDIUsage.GetList();
-
       return new CollectionModel(Request, usosCFDI.MapToNamedEntityList());
     }
 
@@ -44,8 +42,7 @@ namespace Empiria.Billing.WebApi {
     public CollectionModel GetMetodosPagoList() {
 
       FixedList<PaymentMethod> metodosPago = PaymentMethod.GetList();
-
-      return new CollectionModel(Request, metodosPago.MapToNamedEntityList(false));
+      return new CollectionModel(Request, metodosPago.MapToNamedEntityList());
     }
 
 
@@ -54,8 +51,7 @@ namespace Empiria.Billing.WebApi {
     public CollectionModel GetFormasPago() {
 
       FixedList<BillPaymentForm> formasPago = BillPaymentForm.GetList();
-
-      return new CollectionModel(Request, formasPago.MapToNamedEntityList(false));
+      return new CollectionModel(Request, formasPago.MapToNamedEntityList());
     }
 
   } // class SATMexicoBillController
