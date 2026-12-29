@@ -68,9 +68,9 @@ namespace Empiria.Billing.SATMexicoExporter {
       factura.SetAttribute("CondicionesDePago", datosGenerales.CondicionesPago);
       factura.SetAttribute("LugarExpedicion", datosGenerales.LugarExpedicion);
       factura.SetAttribute("Exportacion", datosGenerales.Exportacion);
-      factura.SetAttribute("NoCertificado", datosGenerales.NoCertificado);
-      factura.SetAttribute("Certificado", datosGenerales.Certificado);
-      factura.SetAttribute("Sello", datosGenerales.Sello);
+      //factura.SetAttribute("NoCertificado", datosGenerales.NoCertificado);
+      //factura.SetAttribute("Certificado", datosGenerales.Certificado);
+      //factura.SetAttribute("Sello", datosGenerales.Sello);
 
       xmlDocument.AppendChild(factura);
     }

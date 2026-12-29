@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Xml;
 using DocumentFormat.OpenXml.Drawing;
 using Empiria.Billing.SATMexicoExporter;
@@ -37,22 +38,24 @@ namespace Empiria.Billing.SATMexicoImporter {
 
     #region Services
 
+    static public string ConvertXmlDocumentToBase64(XmlDocument xmlDocument) {
+
+      return Convert.ToBase64String(Encoding.UTF8.GetBytes(xmlDocument.OuterXml));
+    }
+
+
     public XmlDocument CreateXmlDocument(SATBillDto bill) {
       
       XmlDeclaration declaracion = xmlDocument.CreateXmlDeclaration("1.0", "UTF-8", null);
       xmlDocument.AppendChild(declaracion);
 
-      // Nodo raíz con atributos
       factura = xmlDocument.CreateElement("cfdi", "Comprobante", namespaceURI);
       generalDataCreator.CreateGeneralDataNode(xmlDocument, factura, bill.DatosGenerales);
       
-      // Nodo emisor con atributos
       generalDataCreator.CreateEmisorNode(xmlDocument, factura, bill.Emisor);
 
-      // Nodo receptor/cliente con atributos
       generalDataCreator.CreateReceptorNode(xmlDocument, factura, bill.Receptor);
 
-      // Nodo conceptos
       generalDataCreator.CreateConceptosNode(xmlDocument, factura, bill.Conceptos);
 
       generalDataCreator.CreateImpuestosTotalesNode(xmlDocument, factura, bill.GeneralTaxes);
@@ -60,6 +63,19 @@ namespace Empiria.Billing.SATMexicoImporter {
       //XmlElement cfdiComplemento = xmlDocument.CreateElement("cfdi", "Complemento", namespaceURI);
       //factura.AppendChild(cfdiComplemento);
 
+      return xmlDocument;
+    }
+
+    
+    static public XmlDocument GetXmlDocumentFromBase64(string xmlBase64) {
+
+      byte[] bytes = Convert.FromBase64String(xmlBase64);
+
+      string xml = Encoding.UTF8.GetString(bytes);
+
+      XmlDocument xmlDocument = new XmlDocument();
+      xmlDocument.LoadXml(xml);
+      //xmlDocument.Save($@"E:\Xml_Test\cfdi_decoded_test.xml");
       return xmlDocument;
     }
 
