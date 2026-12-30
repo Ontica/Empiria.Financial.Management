@@ -830,6 +830,9 @@ namespace Empiria.Budgeting.Transactions {
 
 
     internal void UpdateEntry(BudgetEntry budgetEntry, BudgetEntryFields fields) {
+      Assertion.Require(Rules.CanUpdate,
+                        "Current user can not update this transaction.");
+
       var currentEntry = TryGetEntry(fields);
 
       budgetEntry.Update(fields);
@@ -838,6 +841,11 @@ namespace Empiria.Budgeting.Transactions {
 
     internal void UpdateReopenedEntry(BudgetEntry budgetEntry,
                                       BudgetEntryFields fields) {
+
+      Assertion.Require(!HasPastYearBudget,
+                  "No es posible modificar una transacción presupuestal " +
+                  "que corresponde a ejercicios presupuestales anteriores.");
+
 
       budgetEntry.UpdateReopened(fields);
 

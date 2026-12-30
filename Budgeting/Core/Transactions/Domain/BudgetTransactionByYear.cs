@@ -79,8 +79,12 @@ namespace Empiria.Budgeting.Transactions {
       };
     }
 
+
     internal FixedList<BudgetEntry> CreateBudgetEntries(BudgetEntryByYearFields fields) {
       Assertion.Require(fields, nameof(fields));
+
+      Assertion.Require(Transaction.Rules.CanUpdate,
+                        "Current user can not update this transaction.");
 
       FixedList<BudgetEntry> currentEntries = GetBudgetEntries(fields);
 
@@ -174,6 +178,9 @@ namespace Empiria.Budgeting.Transactions {
 
     internal FixedList<BudgetEntry> GetUpdatedBudgetEntries(BudgetEntryByYearFields fields) {
       Assertion.Require(fields, nameof(fields));
+
+      Assertion.Require(Transaction.Rules.CanUpdate,
+                        "Current user can not update this transaction.");
 
       var updatedBudgetEntries = new List<BudgetEntry>(12);
 
