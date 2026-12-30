@@ -65,7 +65,7 @@ namespace Empiria.Budgeting.Transactions {
         if (_transaction.Status != TransactionStatus.OnAuthorization) {
           return false;
         }
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
         if (_securityRoles.Contains(BUDGET_AUTHORIZER) ||
@@ -86,7 +86,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -106,7 +106,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -125,7 +125,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -156,7 +156,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -178,7 +178,7 @@ namespace Empiria.Budgeting.Transactions {
           return true;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -208,7 +208,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -229,7 +229,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -260,7 +260,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -290,7 +290,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -313,7 +313,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -347,7 +347,7 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (HasPastYearBudget) {
+        if (_transaction.HasPastYearBudget) {
           return false;
         }
 
@@ -372,20 +372,6 @@ namespace Empiria.Budgeting.Transactions {
     }
 
     #endregion Properties
-
-    #region Helpers
-
-    private bool HasPastYearBudget {
-      get {
-        if (_transaction.Entries.Count == 0) {
-          return _transaction.BaseBudget.IsPastYear;
-        }
-
-        return _transaction.HasPastYearEntries;
-      }
-    }
-
-    #endregion Helpers
 
   }  // class BudgetTransactionRules
 

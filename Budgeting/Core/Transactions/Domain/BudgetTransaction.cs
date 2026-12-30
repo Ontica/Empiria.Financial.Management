@@ -349,6 +349,7 @@ namespace Empiria.Budgeting.Transactions {
     }
 
 
+
     public bool HasTransactionNo {
       get {
         return TransactionNo.Length != 0 &&
@@ -371,6 +372,17 @@ namespace Empiria.Budgeting.Transactions {
       get {
         return _entries.Value.Any(x => x.Budget.IsBudgetable &&
                                       !x.Budget.IsCurrentYear);
+      }
+    }
+
+
+    public bool HasPastYearBudget {
+      get {
+        if (Entries.Count == 0) {
+          return BaseBudget.IsPastYear;
+        }
+
+        return HasPastYearEntries;
       }
     }
 
@@ -536,6 +548,10 @@ namespace Empiria.Budgeting.Transactions {
 
 
     public void Close() {
+      Assertion.Require(!HasPastYearBudget,
+                        "No es posible cerrar una transacción presupuestal " +
+                        "que corresponde a ejercicios presupuestales anteriores.");
+
       if (OperationType != BudgetOperationType.Adjustment &&
           OperationType != BudgetOperationType.Exercise) {
 
