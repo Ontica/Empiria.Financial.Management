@@ -710,7 +710,7 @@ namespace Empiria.Budgeting.Transactions {
 
 
     public void SendToAuthorization() {
-      Assertion.Require(Rules.CanSendToAuthorization || true,
+      Assertion.Require(Rules.CanSendToAuthorization,
                         "Current user can not send this transaction to authorization.");
 
       if (!HasTransactionNo) {

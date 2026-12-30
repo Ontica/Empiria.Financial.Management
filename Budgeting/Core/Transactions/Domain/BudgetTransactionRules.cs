@@ -173,18 +173,23 @@ namespace Empiria.Budgeting.Transactions {
     public bool CanEditDocuments {
       get {
 
-        if (_userRoles.Contains(ACQUISITION_MANAGER) &&
+        if (_securityRoles.Contains(BUDGET_MANAGER) ||
+            _securityRoles.Contains(BUDGET_AUTHORIZER)) {
+          return true;
+        }
+
+        if (HasPastYearBudget) {
+          return false;
+        }
+
+        if (_transaction.OperationType == BudgetOperationType.Plan &&
+            _userRoles.Contains(ACQUISITION_MANAGER) &&
             _acquisitionOrgUnits.Contains(x => x.Equals(_transaction.BaseParty))) {
           return true;
         }
 
         if (_currentUser.Equals(_transaction.PostedBy) ||
             _currentUser.Equals(_transaction.RecordedBy)) {
-          return true;
-        }
-
-        if (_securityRoles.Contains(BUDGET_MANAGER) ||
-          _securityRoles.Contains(BUDGET_AUTHORIZER)) {
           return true;
         }
 
@@ -268,7 +273,6 @@ namespace Empiria.Budgeting.Transactions {
     }
 
 
-
     public bool CanReturnToEdition {
       get {
 
@@ -298,6 +302,7 @@ namespace Empiria.Budgeting.Transactions {
       }
     }
 
+
     public bool CanSendToAuthorization {
       get {
         if (_transaction.Status != TransactionStatus.Pending) {
@@ -312,9 +317,8 @@ namespace Empiria.Budgeting.Transactions {
           return false;
         }
 
-        if (_transaction.TransactionType.IsProtected &&
-            _userRoles.Contains(BUDGET_MANAGER) ||
-            _userRoles.Contains(BUDGET_AUTHORIZER)) {
+        if (_securityRoles.Contains(BUDGET_MANAGER) ||
+            _securityRoles.Contains(BUDGET_AUTHORIZER)) {
           return true;
         }
 
@@ -339,34 +343,27 @@ namespace Empiria.Budgeting.Transactions {
           return true;
         }
 
-        if (HasPastYearBudget) {
-          return false;
-        }
-
-        if (_transaction.Status == TransactionStatus.OnAuthorization &&
-            (_transaction.OperationType == BudgetOperationType.Request ||
-            _transaction.OperationType == BudgetOperationType.Commit) &&
-            (_securityRoles.Contains(BUDGET_MANAGER) ||
-            _securityRoles.Contains(BUDGET_AUTHORIZER))) {
-          return true;
-        }
-
         if (_transaction.Status != TransactionStatus.Pending) {
           return false;
         }
 
-        if (_transaction.TransactionType.IsProtected &&
-            _securityRoles.Contains(BUDGET_MANAGER) ||
+        if (HasPastYearBudget) {
+          return false;
+        }
+
+        if (_securityRoles.Contains(BUDGET_MANAGER) ||
             _securityRoles.Contains(BUDGET_AUTHORIZER)) {
           return true;
         }
 
-        if (_userRoles.Contains(ACQUISITION_MANAGER) &&
+        if (_transaction.OperationType == BudgetOperationType.Plan &&
+            _userRoles.Contains(ACQUISITION_MANAGER) &&
             _acquisitionOrgUnits.Contains(x => x.Equals(_transaction.BaseParty))) {
           return true;
         }
 
-        if (_currentUser.Equals(_transaction.PostedBy) || _currentUser.Equals(_transaction.RecordedBy)) {
+        if (_currentUser.Equals(_transaction.PostedBy) ||
+            _currentUser.Equals(_transaction.RecordedBy)) {
           return true;
         }
 
