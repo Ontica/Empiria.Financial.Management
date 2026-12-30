@@ -39,6 +39,24 @@ namespace Empiria.Tests.Budgeting.Transactions {
 
 
     [Fact]
+    public void Should_Identify_Past_Year_Budget_On_Empty_Transaction() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsPastYear);
+
+      var transactionType = BudgetTransactionType.GetFor(
+          budget.BudgetType, BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      Assert.Empty(sut.Entries);
+      Assert.True(sut.HasPastYearBudget);
+      Assert.False(sut.HasPastYearEntries);
+    }
+
+
+    [Fact]
     public void Should_Identify_Transactions_With_Non_Current_Year_Entries() {
       var transactions = BaseObject.GetFullList<BudgetTransaction>();
 
@@ -100,6 +118,45 @@ namespace Empiria.Tests.Budgeting.Transactions {
       var sut = new BudgetTransaction(transactionType, budget);
 
       Assert.False(sut.HasTransactionNo);
+    }
+
+
+    [Fact]
+    public void Should_Not_Identify_Current_Year_Budget_As_Past() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsCurrentYear);
+
+      var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      Assert.False(sut.HasPastYearBudget);
+    }
+
+
+    [Fact]
+    public void Should_Reject_Closing_A_Past_Year_Transaction() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsPastYear);
+
+      var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      var originalStatus = sut.Status;
+
+      var exception = Assert.Throws<AssertionFailsException>(() => sut.Close());
+
+      Assert.Contains("ejercicios presupuestales anteriores",
+                      exception.Message);
+
+      Assert.Equal(originalStatus, sut.Status);
     }
 
 
