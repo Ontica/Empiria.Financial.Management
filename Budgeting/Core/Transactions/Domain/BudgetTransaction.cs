@@ -49,14 +49,17 @@ namespace Empiria.Budgeting.Transactions {
       BaseBudget = baseBudget;
       EntityTypeId = -1;
       EntityId = -1;
+
+      RecordedBy = Party.ParseWithContact(ExecutionServer.CurrentContact);
+      PostedBy = RecordedBy;
     }
 
     public BudgetTransaction(BudgetTransactionType transactionType,
                              Budget baseBudget,
-                             IBudgetable budgetable) : base(transactionType) {
-      Assertion.Require(baseBudget, nameof(baseBudget));
+                             IBudgetable budgetable) : this(transactionType, baseBudget) {
 
-      BaseBudget = baseBudget;
+      Assertion.Require(budgetable, nameof(budgetable));
+
       EntityTypeId = budgetable.Data.BudgetableType.Id;
       EntityId = budgetable.Id;
     }
@@ -634,7 +637,11 @@ namespace Empiria.Budgeting.Transactions {
     protected override void OnSave() {
 
       if (IsNew && Status != TransactionStatus.Closed) {
-        TransactionNo = TO_ASSIGN_TRANSACTION_NO;
+
+        if (!HasTransactionNo) {
+          TransactionNo = TO_ASSIGN_TRANSACTION_NO;
+        }
+
         RecordedBy = Party.ParseWithContact(ExecutionServer.CurrentContact);
 
         RecordingDate = CalculateApplicationDate();
