@@ -73,7 +73,9 @@ namespace Empiria.Tests.Budgeting.Transactions {
                          .First(x => x.IsCurrentYear);
 
       var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
-                                                         BudgetOperationType.Plan);
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
 
       var currentUser = Party.ParseWithContact(ExecutionServer.CurrentContact);
 
@@ -91,7 +93,9 @@ namespace Empiria.Tests.Budgeting.Transactions {
                          .First(x => x.IsCurrentYear);
 
       var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
-                                                         BudgetOperationType.Plan);
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
 
       var sut = new BudgetTransaction(transactionType, budget);
 
@@ -105,7 +109,9 @@ namespace Empiria.Tests.Budgeting.Transactions {
                          .First(x => x.IsCurrentYear);
 
       var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
-                                                         BudgetOperationType.Plan);
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
 
       var sut = new BudgetTransaction(transactionType, budget);
 

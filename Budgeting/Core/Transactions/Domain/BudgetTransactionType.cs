@@ -52,7 +52,7 @@ namespace Empiria.Budgeting.Transactions {
       Assertion.Require(budgetType, nameof(budgetType));
 
       var transactionType = GetList()
-                           .First(x => x.BudgetType.Equals(budgetType) &&
+                           .Find(x => x.BudgetType.Equals(budgetType) &&
                                        x.OperationType == operationType);
 
       Assertion.Require(transactionType,
