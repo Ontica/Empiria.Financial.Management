@@ -248,6 +248,10 @@ namespace Empiria.Budgeting.Transactions.UseCases {
     internal BudgetTransactionHolderDto ReleaseBudget(BudgetTransaction transaction, string reason) {
       Assertion.Require(transaction, nameof(transaction));
 
+      Assertion.Require(transaction.Rules.CanReleaseBudget,
+                        "Esta transacción presupuestal no permite " +
+                        "la liberación de recursos.");
+
       var validator = new BudgetTransactionValidator(transaction);
 
       decimal availableAmount = 0;
