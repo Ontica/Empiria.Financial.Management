@@ -1,6 +1,6 @@
 ﻿/* Empiria Financial *****************************************************************************************
 *                                                                                                            *
-*  Module   : Financial                                  Component : Domain Layer                            *
+*  Module   : Payments Management                        Component : Domain Layer                            *
 *  Assembly : Empiria.Financial.Core.dll                 Pattern   : Integration interface                   *
 *  Type     : IBudgetable                                License   : Please read LICENSE.txt file            *
 *                                                                                                            *
