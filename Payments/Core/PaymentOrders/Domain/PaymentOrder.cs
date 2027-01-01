@@ -293,6 +293,29 @@ namespace Empiria.Payments {
       }
     }
 
+
+    public bool HasCurrentYearBudgetApproval {
+      get {
+        var budgetTxn = TryGetApprovedBudget();
+
+        return budgetTxn != null &&
+               budgetTxn.IsClosed &&
+               budgetTxn.Entries.Count != 0 &&
+               !budgetTxn.HasNonCurrentYearEntries;
+      }
+    }
+
+
+    public bool MeetsBudgetingYearPaymentRequirements {
+      get {
+        var budget = (Budget) PayableEntity.Budget;
+
+        return !budget.IsBudgetable ||
+               HasCurrentYearBudgetApproval;
+      }
+    }
+
+
     #endregion Properties
 
     #region Payment instructions aggregate root
