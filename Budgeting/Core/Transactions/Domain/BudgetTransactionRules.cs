@@ -65,9 +65,16 @@ namespace Empiria.Budgeting.Transactions {
         if (_transaction.Status != TransactionStatus.OnAuthorization) {
           return false;
         }
+
         if (_transaction.HasPastYearBudget) {
           return false;
         }
+
+        if (_transaction.OperationType == BudgetOperationType.ApprovePayment &&
+            _transaction.HasNonCurrentYearEntries) {
+          return false;
+        }
+
         if (_securityRoles.Contains(BUDGET_AUTHORIZER) ||
             _securityRoles.Contains(BUDGET_MANAGER)) {
           return true;
@@ -107,6 +114,11 @@ namespace Empiria.Budgeting.Transactions {
         }
 
         if (_transaction.HasPastYearBudget) {
+          return false;
+        }
+
+        if (_transaction.OperationType == BudgetOperationType.ApprovePayment &&
+            _transaction.HasNonCurrentYearEntries) {
           return false;
         }
 
@@ -314,6 +326,11 @@ namespace Empiria.Budgeting.Transactions {
         }
 
         if (_transaction.HasPastYearBudget) {
+          return false;
+        }
+
+        if (_transaction.OperationType == BudgetOperationType.ApprovePayment &&
+            _transaction.HasNonCurrentYearEntries) {
           return false;
         }
 
