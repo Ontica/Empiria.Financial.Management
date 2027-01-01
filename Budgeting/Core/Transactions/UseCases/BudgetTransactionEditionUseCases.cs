@@ -133,11 +133,16 @@ namespace Empiria.Budgeting.Transactions.UseCases {
 
 
     public BudgetTransactionHolderDto CreateTransaction(BudgetTransactionFields fields) {
+
       Assertion.Require(fields, nameof(fields));
 
       var transactionType = BudgetTransactionType.Parse(fields.TransactionTypeUID);
 
       var budget = Budget.Parse(fields.BaseBudgetUID);
+
+      Assertion.Require(!budget.IsPastYear,
+                        "No es posible crear transacciones presupuestales " +
+                        "correspondientes a ejercicios presupuestales anteriores.");
 
       var party = Party.Parse(fields.BasePartyUID);
 
