@@ -68,8 +68,10 @@ namespace Empiria.Payments {
 
 
     internal bool CanRequestPayment() {
+
       if (_instruction.Status == PaymentInstructionStatus.Programmed &&
-          !_instruction.WasSent) {
+          !_instruction.WasSent &&
+          _instruction.PaymentOrder.MeetsBudgetingYearPaymentRequirements) {
         return true;
       }
 
@@ -106,9 +108,15 @@ namespace Empiria.Payments {
 
     public bool IsReadyToBeRequested {
       get {
-        if (_instruction.WasSent || _instruction.Status != PaymentInstructionStatus.WaitingRequest) {
+        if (_instruction.WasSent ||
+            _instruction.Status != PaymentInstructionStatus.WaitingRequest) {
           return false;
         }
+
+        if (!_instruction.PaymentOrder.MeetsBudgetingYearPaymentRequirements) {
+          return false;
+        }
+
         return _instruction.TimeControl.WaitingRequestTimeElapsed;
       }
     }
