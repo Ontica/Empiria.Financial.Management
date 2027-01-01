@@ -15,9 +15,10 @@ using Empiria.Json;
 using Empiria.Parties;
 using Empiria.StateEnums;
 
-using Empiria.Payments.Processor.Adapters;
+using Empiria.Budgeting;
 
 using Empiria.Payments.Data;
+using Empiria.Payments.Processor.Adapters;
 
 namespace Empiria.Payments {
 
@@ -283,25 +284,32 @@ namespace Empiria.Payments {
 
         case PaymentInstructionEvent.RequestPayment:
 
-          if (!PaymentOrder.PaymentMethod.IsElectronic && !PaymentOrder.HasDueTime) {
-
-            Assertion.RequireFail("Las instrucciones de pago que no son electrónicas deben contener la fecha real del pago.");
-
-          } else if (!PaymentOrder.PaymentMethod.IsElectronic) {
-
-            Status = PaymentInstructionStatus.Payed;
-            PaymentOrder.SetAsPayed(this);
-            break;
-
-          }
-
           Assertion.Require(Rules.CanRequestPayment(),
                             "No se puede enviar a pago esta instrucción de pago.");
+
+          if (!PaymentOrder.PaymentMethod.IsElectronic) {
+
+            Assertion.Require(PaymentOrder.HasDueTime,
+                              "Las instrucciones de pago que no son electrónicas " +
+                              "deben contener la fecha real del pago.");
+
+            Assertion.Require(PaymentOrder.DueTime.Year == Budget.CurrentBudgetingYear,
+                              "La fecha real del pago debe corresponder " +
+                              "al ejercicio presupuestal vigente.");
+
+            Status = PaymentInstructionStatus.Payed;
+
+            PaymentOrder.SetAsPayed(this);
+
+            break;
+          }
 
           TimeControl.EnsureCanRequestPayment();
 
           Status.EnsureCanUpdateTo(PaymentInstructionStatus.WaitingRequest);
+
           Status = PaymentInstructionStatus.WaitingRequest;
+
           break;
 
         case PaymentInstructionEvent.Reset:
