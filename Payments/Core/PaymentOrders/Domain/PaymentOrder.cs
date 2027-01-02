@@ -293,6 +293,29 @@ namespace Empiria.Payments {
       }
     }
 
+
+    public bool HasCurrentYearBudgetApproval {
+      get {
+        var budgetTxn = TryGetApprovedBudget();
+
+        return budgetTxn != null &&
+               budgetTxn.IsClosed &&
+               budgetTxn.Entries.Count != 0 &&
+               !budgetTxn.HasNonCurrentYearEntries;
+      }
+    }
+
+
+    public bool MeetsBudgetingYearPaymentRequirements {
+      get {
+        var budget = (Budget) PayableEntity.Budget;
+
+        return !budget.IsBudgetable ||
+               HasCurrentYearBudgetApproval;
+      }
+    }
+
+
     #endregion Properties
 
     #region Payment instructions aggregate root
@@ -438,14 +461,13 @@ namespace Empiria.Payments {
 
 
     public BudgetTransaction TryGetApprovedBudget() {
+
       var payableEntity = (IBudgetable) PayableEntity;
 
-      var budgetTxns = BudgetTransaction.GetFor(payableEntity)
-                                        .FindAll(x => x.OperationType == BudgetOperationType.ApprovePayment);
-
-      var approvedTransaction = budgetTxns.Find(x => x.InProcess || x.IsClosed);
-
-      return approvedTransaction;
+      return BudgetTransaction.GetFor(payableEntity)
+          .Find(x => x.OperationType == BudgetOperationType.ApprovePayment &&
+                     x.PayableId == Id &&
+                     (x.InProcess || x.IsClosed));
     }
 
 

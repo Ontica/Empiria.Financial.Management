@@ -1,6 +1,6 @@
-﻿/* Empiria Central  ******************************************************************************************
+﻿/* Empiria Financial *****************************************************************************************
 *                                                                                                            *
-*  Module   : Financial                                  Component : Domain Layer                            *
+*  Module   : Payments Management                        Component : Domain Layer                            *
 *  Assembly : Empiria.Financial.Core.dll                 Pattern   : Integration interface                   *
 *  Type     : IPayableEntity                             License   : Please read LICENSE.txt file            *
 *                                                                                                            *
@@ -64,6 +64,7 @@ namespace Empiria.Financial {
     ObjectTypeInfo GetEmpiriaType();
 
   }  // interface IPayableEntity
+
 
 
   /// <summary>Defines a payable entity item.</summary>

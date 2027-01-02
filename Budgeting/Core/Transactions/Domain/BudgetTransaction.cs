@@ -49,14 +49,17 @@ namespace Empiria.Budgeting.Transactions {
       BaseBudget = baseBudget;
       EntityTypeId = -1;
       EntityId = -1;
+
+      RecordedBy = Party.ParseWithContact(ExecutionServer.CurrentContact);
+      PostedBy = RecordedBy;
     }
 
     public BudgetTransaction(BudgetTransactionType transactionType,
                              Budget baseBudget,
-                             IBudgetable budgetable) : base(transactionType) {
-      Assertion.Require(baseBudget, nameof(baseBudget));
+                             IBudgetable budgetable) : this(transactionType, baseBudget) {
 
-      BaseBudget = baseBudget;
+      Assertion.Require(budgetable, nameof(budgetable));
+
       EntityTypeId = budgetable.Data.BudgetableType.Id;
       EntityId = budgetable.Id;
     }
@@ -346,6 +349,7 @@ namespace Empiria.Budgeting.Transactions {
     }
 
 
+
     public bool HasTransactionNo {
       get {
         return TransactionNo.Length != 0 &&
@@ -368,6 +372,17 @@ namespace Empiria.Budgeting.Transactions {
       get {
         return _entries.Value.Any(x => x.Budget.IsBudgetable &&
                                       !x.Budget.IsCurrentYear);
+      }
+    }
+
+
+    public bool HasPastYearBudget {
+      get {
+        if (Entries.Count == 0) {
+          return BaseBudget.IsPastYear;
+        }
+
+        return HasPastYearEntries;
       }
     }
 
@@ -533,6 +548,10 @@ namespace Empiria.Budgeting.Transactions {
 
 
     public void Close() {
+      Assertion.Require(!HasPastYearBudget,
+                        "No es posible cerrar una transacción presupuestal " +
+                        "que corresponde a ejercicios presupuestales anteriores.");
+
       if (OperationType != BudgetOperationType.Adjustment &&
           OperationType != BudgetOperationType.Exercise) {
 
@@ -634,7 +653,11 @@ namespace Empiria.Budgeting.Transactions {
     protected override void OnSave() {
 
       if (IsNew && Status != TransactionStatus.Closed) {
-        TransactionNo = TO_ASSIGN_TRANSACTION_NO;
+
+        if (!HasTransactionNo) {
+          TransactionNo = TO_ASSIGN_TRANSACTION_NO;
+        }
+
         RecordedBy = Party.ParseWithContact(ExecutionServer.CurrentContact);
 
         RecordingDate = CalculateApplicationDate();
@@ -710,7 +733,7 @@ namespace Empiria.Budgeting.Transactions {
 
 
     public void SendToAuthorization() {
-      Assertion.Require(Rules.CanSendToAuthorization || true,
+      Assertion.Require(Rules.CanSendToAuthorization,
                         "Current user can not send this transaction to authorization.");
 
       if (!HasTransactionNo) {
@@ -807,6 +830,9 @@ namespace Empiria.Budgeting.Transactions {
 
 
     internal void UpdateEntry(BudgetEntry budgetEntry, BudgetEntryFields fields) {
+      Assertion.Require(Rules.CanUpdate,
+                        "Current user can not update this transaction.");
+
       var currentEntry = TryGetEntry(fields);
 
       budgetEntry.Update(fields);
@@ -815,6 +841,11 @@ namespace Empiria.Budgeting.Transactions {
 
     internal void UpdateReopenedEntry(BudgetEntry budgetEntry,
                                       BudgetEntryFields fields) {
+
+      Assertion.Require(!HasPastYearBudget,
+                  "No es posible modificar una transacción presupuestal " +
+                  "que corresponde a ejercicios presupuestales anteriores.");
+
 
       budgetEntry.UpdateReopened(fields);
 

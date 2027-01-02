@@ -9,7 +9,9 @@
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
 using System.Linq;
+using Empiria.Budgeting;
 using Empiria.Budgeting.Transactions;
+using Empiria.Parties;
 using Xunit;
 
 namespace Empiria.Tests.Budgeting.Transactions {
@@ -33,6 +35,24 @@ namespace Empiria.Tests.Budgeting.Transactions {
       var sut = BudgetTransaction.Empty;
 
       Assert.NotNull(sut);
+    }
+
+
+    [Fact]
+    public void Should_Identify_Past_Year_Budget_On_Empty_Transaction() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsPastYear);
+
+      var transactionType = BudgetTransactionType.GetFor(
+          budget.BudgetType, BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      Assert.Empty(sut.Entries);
+      Assert.True(sut.HasPastYearBudget);
+      Assert.False(sut.HasPastYearEntries);
     }
 
 
@@ -62,6 +82,101 @@ namespace Empiria.Tests.Budgeting.Transactions {
 
         Assert.Equal(expected, sut.HasPastYearEntries);
       }
+    }
+
+
+    [Fact]
+    public void Should_Initialize_New_Transaction_Authorship() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsCurrentYear);
+
+      var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var currentUser = Party.ParseWithContact(ExecutionServer.CurrentContact);
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      Assert.True(sut.IsNew);
+      Assert.Equal(currentUser, sut.RecordedBy);
+      Assert.Equal(currentUser, sut.PostedBy);
+    }
+
+
+    [Fact]
+    public void Should_Not_Assign_Transaction_Number_When_Created() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsCurrentYear);
+
+      var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      Assert.False(sut.HasTransactionNo);
+    }
+
+
+    [Fact]
+    public void Should_Not_Identify_Current_Year_Budget_As_Past() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsCurrentYear);
+
+      var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      Assert.False(sut.HasPastYearBudget);
+    }
+
+
+    [Fact]
+    public void Should_Reject_Closing_A_Past_Year_Transaction() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsPastYear);
+
+      var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      var originalStatus = sut.Status;
+
+      var exception = Assert.Throws<AssertionFailsException>(() => sut.Close());
+
+      Assert.Contains("ejercicios presupuestales anteriores",
+                      exception.Message);
+
+      Assert.Equal(originalStatus, sut.Status);
+    }
+
+
+    [Fact]
+    public void Should_Reject_Sending_An_Empty_Transaction_To_Authorization() {
+      var budget = Budget.GetList()
+                         .First(x => x.IsCurrentYear);
+
+      var transactionType = BudgetTransactionType.GetFor(budget.BudgetType,
+                                                         BudgetOperationType.Modify);
+
+      TestsCommonMethods.Authenticate();
+
+      var sut = new BudgetTransaction(transactionType, budget);
+
+      Assert.Empty(sut.Entries);
+
+      Assert.Throws<AssertionFailsException>(() => sut.SendToAuthorization());
+
+      Assert.False(sut.HasTransactionNo);
     }
 
     #endregion Facts

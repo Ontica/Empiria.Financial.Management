@@ -84,15 +84,8 @@ namespace Empiria.Payments {
 
     public bool CanGeneratePaymentInstruction() {
 
-      Budget budget = (Budget) _paymentOrder.PayableEntity.Budget;
-
-      if (!budget.BudgetType.Equals(BudgetType.None)) {
-
-        var bdgTxn = _paymentOrder.TryGetApprovedBudget();
-
-        if (bdgTxn == null || !bdgTxn.IsClosed) {
-          return false;
-        }
+      if (!_paymentOrder.MeetsBudgetingYearPaymentRequirements) {
+        return false;
       }
 
       if (_paymentOrder.Status == PaymentOrderStatus.Pending &&

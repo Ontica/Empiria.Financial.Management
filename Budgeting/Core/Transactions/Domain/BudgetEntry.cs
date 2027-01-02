@@ -570,7 +570,14 @@ namespace Empiria.Budgeting.Transactions {
 
       fields.EnsureIsValid();
 
-      Budget = Patcher.Patch(fields.BudgetUID, Transaction.BaseBudget);
+      var budget = Patcher.Patch(fields.BudgetUID, Transaction.BaseBudget);
+
+      Assertion.Require(!budget.IsPastYear,
+                        "No es posible modificar entradas de ejercicios " +
+                        "presupuestales anteriores.");
+
+      Budget = budget;
+
       BudgetAccount = Patcher.Patch(fields.BudgetAccountUID, BudgetAccount);
 
       if (fields.BudgetProgram.Length != 0) {

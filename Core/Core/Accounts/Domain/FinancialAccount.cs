@@ -568,6 +568,7 @@ namespace Empiria.Financial {
       _financialData = JsonObject.Parse(fields.FinancialData);
       _tags = EmpiriaString.Tagging(fields.Tags);
 
+
       MarkAsDirty();
     }
 

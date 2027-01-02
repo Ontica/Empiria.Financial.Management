@@ -8,6 +8,8 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
+using Empiria.Budgeting;
+
 namespace Empiria.Payments {
 
   /// <summary>Provides services to control payment instruction's rules.</summary>
@@ -68,12 +70,24 @@ namespace Empiria.Payments {
 
 
     internal bool CanRequestPayment() {
-      if (_instruction.Status == PaymentInstructionStatus.Programmed &&
-          !_instruction.WasSent) {
-        return true;
+
+      if (_instruction.Status != PaymentInstructionStatus.Programmed ||
+          _instruction.WasSent) {
+        return false;
       }
 
-      return false;
+      var paymentOrder = _instruction.PaymentOrder;
+
+      if (!paymentOrder.MeetsBudgetingYearPaymentRequirements) {
+        return false;
+      }
+
+      if (!paymentOrder.PaymentMethod.IsElectronic) {
+        return paymentOrder.HasDueTime &&
+               paymentOrder.DueTime.Year == Budget.CurrentBudgetingYear;
+      }
+
+      return true;
     }
 
 
@@ -106,9 +120,15 @@ namespace Empiria.Payments {
 
     public bool IsReadyToBeRequested {
       get {
-        if (_instruction.WasSent || _instruction.Status != PaymentInstructionStatus.WaitingRequest) {
+        if (_instruction.WasSent ||
+            _instruction.Status != PaymentInstructionStatus.WaitingRequest) {
           return false;
         }
+
+        if (!_instruction.PaymentOrder.MeetsBudgetingYearPaymentRequirements) {
+          return false;
+        }
+
         return _instruction.TimeControl.WaitingRequestTimeElapsed;
       }
     }
