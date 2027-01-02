@@ -9,6 +9,7 @@
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Xml;
 using Empiria.Billing.SATMexicoImporter;
@@ -56,21 +57,21 @@ namespace Empiria.Billing.SATMexicoExporter {
       factura.SetAttribute("Version", datosGenerales.CFDIVersion);
       factura.SetAttribute("Serie", datosGenerales.Serie);
       factura.SetAttribute("Folio", datosGenerales.Folio);
-      factura.SetAttribute("Fecha", DateTime.Now.ToString("yyyy-mm-ddThh:mm:ss"));
+      factura.SetAttribute("Fecha", DateTime.Now.ToString("yyyy-MM-ddThh:mm:ss"));
       factura.SetAttribute("Moneda", datosGenerales.Moneda);
-      factura.SetAttribute("SubTotal", datosGenerales.SubTotal.ToString("N2"));
-      factura.SetAttribute("Total", datosGenerales.Total.ToString("N2"));
-      factura.SetAttribute("Descuento", datosGenerales.Descuento.ToString("N2"));
-      factura.SetAttribute("TipoCambio", datosGenerales.TipoCambio.ToString("N2"));
+      factura.SetAttribute("SubTotal", datosGenerales.SubTotal.ToString("N2").Replace(",", ""));
+      factura.SetAttribute("Total", datosGenerales.Total.ToString("N2").Replace(",", ""));
+      factura.SetAttribute("Descuento", datosGenerales.Descuento.ToString("N2").Replace(",", ""));
+      factura.SetAttribute("TipoCambio", datosGenerales.TipoCambio.ToString().Replace(",", ""));
       factura.SetAttribute("TipoDeComprobante", datosGenerales.TipoDeComprobante);
       factura.SetAttribute("FormaPago", datosGenerales.FormaPago);
       factura.SetAttribute("MetodoPago", datosGenerales.MetodoPago);
       factura.SetAttribute("CondicionesDePago", datosGenerales.CondicionesPago);
       factura.SetAttribute("LugarExpedicion", datosGenerales.LugarExpedicion);
       factura.SetAttribute("Exportacion", datosGenerales.Exportacion);
-      //factura.SetAttribute("NoCertificado", datosGenerales.NoCertificado);
-      //factura.SetAttribute("Certificado", datosGenerales.Certificado);
-      //factura.SetAttribute("Sello", datosGenerales.Sello);
+      factura.SetAttribute("NoCertificado", datosGenerales.NoCertificado);
+      factura.SetAttribute("Certificado", datosGenerales.Certificado);
+      factura.SetAttribute("Sello", datosGenerales.Sello);
 
       xmlDocument.AppendChild(factura);
     }
@@ -86,14 +87,14 @@ namespace Empiria.Billing.SATMexicoExporter {
 
       foreach (var metodoAplicacion in metodosAplicacion) {
 
-        if (metodoAplicacion.Key == BillTaxMethod.Retencion) {
-
-          CreateImpuestoRetencionTotalNode(xmlDocument, cfdiImpuestos, billImpuestosGenerales, metodoAplicacion.Key);
-        }
-
         if (metodoAplicacion.Key == BillTaxMethod.Traslado) {
 
           CreateImpuestoTrasladoTotalNode(xmlDocument, cfdiImpuestos, billImpuestosGenerales, metodoAplicacion.Key);
+        }
+
+        if (metodoAplicacion.Key == BillTaxMethod.Retencion) {
+
+          CreateImpuestoRetencionTotalNode(xmlDocument, cfdiImpuestos, billImpuestosGenerales, metodoAplicacion.Key);
         }
       }
     }
@@ -117,18 +118,30 @@ namespace Empiria.Billing.SATMexicoExporter {
 
     #region Private methods
 
+    public decimal MilesParser(decimal quantity) {
+
+      string texto = $"{quantity}";
+      string noCommas = texto.Replace(",", "");
+      decimal output = quantity;
+
+      if (decimal.TryParse(noCommas, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal value)) {
+        output = value;
+      }
+      return output;
+    }
+
 
     private void CreateConceptoNode(XmlDocument xmlDocument, XmlElement conceptos, SATBillConceptDto billConcept) {
 
       XmlElement concepto = xmlDocument.CreateElement("cfdi", "Concepto", namespaceURI);
       concepto.SetAttribute("ClaveProdServ", billConcept.ClaveProdServ);
-      concepto.SetAttribute("Cantidad", billConcept.Cantidad.ToString("N2"));
+      concepto.SetAttribute("Cantidad", billConcept.Cantidad.ToString("N2").Replace(",", ""));
       concepto.SetAttribute("ClaveUnidad", billConcept.ClaveUnidad);
       concepto.SetAttribute("Unidad", billConcept.Unidad);
       concepto.SetAttribute("Descripcion", billConcept.Descripcion);
-      concepto.SetAttribute("ValorUnitario", billConcept.ValorUnitario.ToString("N2"));
-      concepto.SetAttribute("Importe", billConcept.Importe.ToString("N2"));
-      concepto.SetAttribute("Descuento", billConcept.Descuento.ToString("N2"));
+      concepto.SetAttribute("ValorUnitario", billConcept.ValorUnitario.ToString("N2").Replace(",", ""));
+      concepto.SetAttribute("Importe", billConcept.Importe.ToString("N2").Replace(",", ""));
+      concepto.SetAttribute("Descuento", billConcept.Descuento.ToString("N2").Replace(",", ""));
       concepto.SetAttribute("NoIdentificacion", billConcept.NoIdentificacion);
       concepto.SetAttribute("ObjetoImp", billConcept.ObjetoImp);
       conceptos.AppendChild(concepto);
@@ -169,11 +182,11 @@ namespace Empiria.Billing.SATMexicoExporter {
       foreach (var billRetencion in billConceptImpuestos.Where(x => x.MetodoAplicacion == BillTaxMethod.Retencion)) {
 
         XmlElement retencion = xmlDocument.CreateElement("cfdi", "Retencion", namespaceURI);
-        retenciones.SetAttribute("Base", billRetencion.Base.ToString("N2"));
+        retenciones.SetAttribute("Base", billRetencion.Base.ToString("N2").Replace(",", ""));
         retenciones.SetAttribute("Impuesto", billRetencion.Impuesto);
         retenciones.SetAttribute("TipoFactor", billRetencion.TipoFactor);
-        retenciones.SetAttribute("TasaOCuota", billRetencion.TasaOCuota.ToString());
-        retenciones.SetAttribute("Importe", billRetencion.Importe.ToString());
+        retenciones.SetAttribute("TasaOCuota", billRetencion.TasaOCuota.ToString().Replace(",", ""));
+        retenciones.SetAttribute("Importe", billRetencion.Importe.ToString().Replace(",", ""));
         retenciones.AppendChild(retencion);
       }
     }
@@ -183,7 +196,8 @@ namespace Empiria.Billing.SATMexicoExporter {
                       SATBillGeneralTaxesDto billImpuestosGenerales, BillTaxMethod metodoAplicacion) {
 
       cfdiImpuestos.SetAttribute("TotalImpuestosRetenidos",
-                                  billImpuestosGenerales.TotalImpuestosRetenidos.ToString("N2"));
+                                  billImpuestosGenerales.TotalImpuestosRetenidos.ToString("N2")
+                                                                                .Replace(",", ""));
 
       XmlElement cfdiRetenciones = xmlDocument.CreateElement("cfdi", "Retenciones", namespaceURI);
       cfdiImpuestos.AppendChild(cfdiRetenciones);
@@ -195,7 +209,7 @@ namespace Empiria.Billing.SATMexicoExporter {
 
         XmlElement cfdiRetencion = xmlDocument.CreateElement("cfdi", "Retencion", namespaceURI);
         cfdiRetencion.SetAttribute("Impuesto", retencion.Impuesto);
-        cfdiRetencion.SetAttribute("Importe", retencion.Importe.ToString("N2"));
+        cfdiRetencion.SetAttribute("Importe", retencion.Importe.ToString("N2").Replace(",", ""));
         cfdiRetenciones.AppendChild(cfdiRetencion);
       }
     }
@@ -210,11 +224,11 @@ namespace Empiria.Billing.SATMexicoExporter {
       foreach (var billTraslado in billConceptImpuestos.Where(x => x.MetodoAplicacion == BillTaxMethod.Traslado)) {
 
         XmlElement traslado = xmlDocument.CreateElement("cfdi", "Traslado", namespaceURI);
-        traslado.SetAttribute("Base", billTraslado.Base.ToString("N2"));
+        traslado.SetAttribute("Base", billTraslado.Base.ToString("N2").Replace(",", ""));
         traslado.SetAttribute("Impuesto", billTraslado.Impuesto);
         traslado.SetAttribute("TipoFactor", billTraslado.TipoFactor);
-        traslado.SetAttribute("TasaOCuota", billTraslado.TasaOCuota.ToString());
-        traslado.SetAttribute("Importe", billTraslado.Importe.ToString());
+        traslado.SetAttribute("TasaOCuota", billTraslado.TasaOCuota.ToString().Replace(",", ""));
+        traslado.SetAttribute("Importe", billTraslado.Importe.ToString().Replace(",", ""));
         traslados.AppendChild(traslado);
       }
     }
@@ -224,7 +238,8 @@ namespace Empiria.Billing.SATMexicoExporter {
                       SATBillGeneralTaxesDto billImpuestosGenerales, BillTaxMethod metodoAplicacion) {
 
       cfdiImpuestos.SetAttribute("TotalImpuestosTrasladados",
-                                     billImpuestosGenerales.TotalImpuestosTrasladados.ToString("N2"));
+                                     billImpuestosGenerales.TotalImpuestosTrasladados.ToString("N2")
+                                                                                     .Replace(",", ""));
 
       XmlElement cfdiTraslados = xmlDocument.CreateElement("cfdi", "Traslados", namespaceURI);
       cfdiImpuestos.AppendChild(cfdiTraslados);
@@ -235,11 +250,11 @@ namespace Empiria.Billing.SATMexicoExporter {
       foreach (var traslado in trasladosTotales) {
 
         XmlElement cfdiTraslado = xmlDocument.CreateElement("cfdi", "Traslado", namespaceURI);
-        cfdiTraslado.SetAttribute("Base", traslado.Base.ToString());
+        cfdiTraslado.SetAttribute("Base", traslado.Base.ToString().Replace(",", ""));
         cfdiTraslado.SetAttribute("Impuesto", traslado.Impuesto);
         cfdiTraslado.SetAttribute("TipoFactor", traslado.TipoFactor);
-        cfdiTraslado.SetAttribute("TasaOCuota", traslado.TasaOCuota.ToString());
-        cfdiTraslado.SetAttribute("Importe", traslado.Importe.ToString("N2"));
+        cfdiTraslado.SetAttribute("TasaOCuota", traslado.TasaOCuota.ToString().Replace(",", ""));
+        cfdiTraslado.SetAttribute("Importe", traslado.Importe.ToString("N2").Replace(",", ""));
         cfdiTraslados.AppendChild(cfdiTraslado);
       }
     }
